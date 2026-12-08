@@ -26,11 +26,8 @@ Lire : `../../AGENTS.md`, [`docs/backend/`](../../docs/backend/hexagonal.md), ex
   (`month` = `YYYY-MM`, `null` = mois courant).
 - `GetTopicRankQuery` : rang au-delà du top 100 par un `COUNT` (départage par `userId`, comme
   l'ordre de la page).
-- Portées :
-  - `world` ;
-  - `following` : `LeaderboardFollowingPort` → `GetFollowsQuery` de player (200 premiers suivis), exception admise :
-    requête distribuée dans un handler de requête ;
-  - `country` : pays du demandeur lu dans le read model local, sans filtre si inconnu.
+- Portées : résolues par le BFF (`LeaderboardScopeService` : 200 premiers suivis chez player, pays du demandeur),
+  passées en `memberIds` et `country` ; sans filtre si elles sont nulles.
 
 Contrats consommés : `joutio-player-domain`, `joutio-progression-domain`.
 

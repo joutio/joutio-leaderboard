@@ -61,6 +61,6 @@ class PlayerIdentityProjectionTest {
 
     private static PlayerProfileEvent changed(String country, Instant at) {
         return new PlayerProfileEvent.PlayerProfileChangedEvent("user-1",
-                new PlayerProfile("Alpha", null, null, country, null, null), at);
+                new PlayerProfile("user-1", "Alpha", null, null, country, null, null, 0), at);
     }
 }

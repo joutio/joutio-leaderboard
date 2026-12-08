@@ -98,13 +98,13 @@ class TopicLeaderboardProjectionTest {
     @Test
     void profileCountryUpdated_refreshesDenormalizedCountry() {
         projection.on(new PlayerProfileEvent.PlayerProfileChangedEvent("user-1",
-                new PlayerProfile("Alpha", null, null, "FR", null, null), Instant.parse("2026-09-20T10:00:00Z")));
+                new PlayerProfile("user-1", "Alpha", null, null, "FR", null, null, 0), Instant.parse("2026-09-20T10:00:00Z")));
 
         verify(repository).refreshCountry("user-1", "FR");
     }
 
     private TopicProgressChangedEvent xpAwarded(boolean botGame) {
         return new TopicProgressChangedEvent("user-1", "topic-1", "game-1", 150, 100, true, botGame,
-                TopicProgress.of("topic-1", 150, 1), Instant.parse("2026-09-15T10:00:00Z"));
+                new TopicProgress("user-1", "topic-1", 150, 1, 0), Instant.parse("2026-09-15T10:00:00Z"));
     }
 }

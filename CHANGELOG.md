@@ -1,3 +1,13 @@
+## [0.1.0](https://github.com/joutio/joutio-leaderboard/compare/v0.0.5...v0.1.0) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+* **leaderboard:** leaderboard queries and served records change shape.
+
+### Features
+
+* **leaderboard:** build the leaderboards from progression facts (ADR 0004) ([8423434](https://github.com/joutio/joutio-leaderboard/commit/8423434630e796f36fa3c3a460d73a1340350967))
+
 ## [0.0.5](https://github.com/joutio/joutio-leaderboard/compare/v0.0.4...v0.0.5) (2026-12-08)
 
 ### Performance Improvements

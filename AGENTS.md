@@ -1,39 +1,46 @@
 # AGENTS.md — joutio-leaderboard
 
-Classements **par sujet** : depuis toujours (XP cumulée dans le sujet) et mensuels (XP du mois,
-une ligne par mois, historique conservé). Package `com.joutio.leaderboard`, base
-`joutio_leaderboard`, port local 8091. Service headless, sans agrégat : projections seulement.
+Classements **par sujet** : depuis toujours (XP cumulée dans le sujet) et mensuels (XP du mois, une ligne par mois,
+historique conservé). Package `com.joutio.leaderboard`, base `joutio_leaderboard`, port local 8091. Service headless,
+sans agrégat : une projection et deux lectures.
 
-Lire : `../../AGENTS.md`, [`docs/backend/`](../../docs/backend/hexagonal.md), exposition dans
+Lire : `../../AGENTS.md`, [`docs/backend/`](../../docs/backend/hexagonal.md),
+[ADR 0004](../../docs/backend/decisions/0004-modelisation-ddd.md), exposition dans
 [`docs/api/sujets.md`](../../docs/api/sujets.md#catalogue-et-fiche-sujet).
 
-## Projections
+## Domaine (ADR 0004)
 
-| Projection | Source | Écrit |
-|---|---|---|
-| `TopicLeaderboardProjection` | `TopicProgressChangedEvent` (progression) | entrée depuis toujours et entrée du mois ; idempotence par `(topicId, userId, gameId)` (`topic_leaderboard_awarded_game`) |
-| `PlayerIdentityProjection` | `PlayerProfileEvent` (player), seulement si le pays change | pays du joueur (`player_identity_entry`), copié sur ses entrées |
+- Identifiants typés (`PlayerIdentifier`, `TopicIdentifier`) ; value objects `Xp`, `CountryCode`,
+  `LeaderboardPeriod` (depuis toujours, ou un mois `YearMonth` en UTC), `LeaderboardScope` (monde, joueurs nommés ou
+  pays).
+- Records servis (`@QueryModel`) : `LeaderboardEntry(topicId, playerId, xp, country)` et `LeaderboardRank(entry, rank)`.
 
-- Les entraînements bot (`TopicProgressChangedEvent.botGame`) sont **ignorés**.
-- Le pays est la seule donnée d'un autre domaine gardée ici : il sert au filtre « pays » du classement (exception de
-  l'[ADR 0002 § 5](../../docs/backend/decisions/0002-vues-servies-bff-passerelle.md)). Pseudonyme et avatar ne sont
-  pas copiés : le client les compose depuis la ressource `profile`.
-- Aucune requête inter-service dans une projection : le pays est matérialisé localement (anti-pattern 3).
+## Projection (`LeaderboardProjection`, groupe `leaderboard-projection`)
 
-## Lectures fournies (`LeaderboardQuery`)
+| Source | Écrit |
+|---|---|
+| `TopicXpAwardedEvent` (progression) | ajoute l'XP (bonus de victoire compris) à l'entrée depuis toujours et à celle du mois de `awardedAt` |
+| `PlayerCountryUpdatedEvent` (player) | pays du joueur (`player_country`, ligne supprimée si retiré), recopié sur toutes ses entrées |
 
-- `TopByTopicQuery(topicId, monthly, month, page, size, memberIds, country)` → `LeaderboardPage` : ids, XP et pays
-  (`month` = `YYYY-MM`, `null` = mois courant).
-- `GetTopicRankQuery` : rang au-delà du top 100 par un `COUNT` (départage par `userId`, comme
-  l'ordre de la page).
-- Portées : résolues par le BFF (`LeaderboardScopeService` : 200 premiers suivis chez player, pays du demandeur),
-  passées en `memberIds` et `country` ; sans filtre si elles sont nulles.
+- Un seul fait par partie et par sujet, appliqué une fois avec le jeton : aucun journal d'idempotence. Les parties
+  contre le bot n'émettent pas de fait.
+- Le pays est la seule donnée d'un autre domaine gardée ici (filtre « pays »). Pseudonyme et avatar sont composés par
+  le client depuis la ressource `profile`.
+- Suppression de compte (`AccountDeletionHandler`) : entrées et pays du joueur, par requêtes dérivées.
 
-Contrats consommés : `joutio-player-domain`, `joutio-progression-domain`.
+## Lectures (`LeaderboardQuery`)
+
+- `GetTopicLeaderboardQuery(topicId, period, scope, page, size)` → `SearchResponse<LeaderboardEntry>`, la meilleure XP
+  d'abord, ex aequo départagés par id de joueur.
+- `GetTopicRankQuery(topicId, playerId, period, scope)` → `Optional<LeaderboardRank>` : rang par un `COUNT` des entrées
+  classées avant, dans le même ordre ; vide hors de la portée ou sans XP sur la période.
+- La portée est résolue par le BFF (suivis du lecteur chez player, pays du demandeur).
+
+Contrats consommés : `joutio-player-domain`, `joutio-progression-domain`, `joutio-identity-domain`.
 
 ## Commandes
 
 ```bash
-mvn -q -pl joutio-leaderboard-domain test
-mvn -pl joutio-leaderboard-infrastructure test
+mvn -q -pl joutio-leaderboard-domain install
+mvn -pl joutio-leaderboard-infrastructure test   # Testcontainers PostgreSQL, ArchUnit
 ```

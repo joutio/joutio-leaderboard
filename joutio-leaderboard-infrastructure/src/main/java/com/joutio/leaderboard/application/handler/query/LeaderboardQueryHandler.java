@@ -1,48 +1,40 @@
 package com.joutio.leaderboard.application.handler.query;
 
-import com.joutio.leaderboard.domain.model.LeaderboardPage;
-import com.joutio.leaderboard.domain.model.LeaderboardRank;
 import com.joutio.leaderboard.domain.port.out.LeaderboardRepositoryPort;
+import com.joutio.leaderboard.domain.query.LeaderboardEntry;
 import com.joutio.leaderboard.domain.query.LeaderboardQuery;
+import com.joutio.leaderboard.domain.query.LeaderboardRank;
+import com.joutio.microservice.core.infrastructure.in.api.response.SearchResponse;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-/**
- * Handler Axon — queries de classement par thème, déléguées au port de projection.
- */
 @Component
 public class LeaderboardQueryHandler {
 
-    private final LeaderboardRepositoryPort leaderboardRepositoryPort;
+    private final LeaderboardRepositoryPort leaderboards;
 
-    public LeaderboardQueryHandler(LeaderboardRepositoryPort leaderboardRepositoryPort) {
-        this.leaderboardRepositoryPort = leaderboardRepositoryPort;
+    public LeaderboardQueryHandler(LeaderboardRepositoryPort leaderboards) {
+        this.leaderboards = leaderboards;
     }
 
     @QueryHandler
-    public LeaderboardPage handle(LeaderboardQuery.TopByTopicQuery query) {
-        return leaderboardRepositoryPort.findPage(
+    public SearchResponse<LeaderboardEntry> handle(LeaderboardQuery.GetTopicLeaderboardQuery query) {
+        return leaderboards.page(
                 query.topicId(),
-                query.monthly(),
-                query.month(),
-                query.memberIds(),
-                query.country(),
+                query.period(),
+                query.scope(),
                 query.page(),
-                query.size()
-        );
+                query.size());
     }
 
     @QueryHandler
     public Optional<LeaderboardRank> handle(LeaderboardQuery.GetTopicRankQuery query) {
-        return leaderboardRepositoryPort.findRank(
+        return leaderboards.rank(
                 query.topicId(),
-                query.userId(),
-                query.monthly(),
-                query.month(),
-                query.memberIds(),
-                query.country()
-        );
+                query.playerId(),
+                query.period(),
+                query.scope());
     }
 }

@@ -1,35 +1,32 @@
 package com.joutio.leaderboard.domain.query;
 
-import java.util.List;
+import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
+import com.joutio.leaderboard.domain.identifier.TopicIdentifier;
+import com.joutio.leaderboard.domain.model.LeaderboardPeriod;
+import com.joutio.leaderboard.domain.model.LeaderboardScope;
 
-public interface LeaderboardQuery {
+/** Les lectures du classement, lues une fois (aucune ressource vivante). */
+public sealed interface LeaderboardQuery {
 
     /**
-     * Page du classement d'un thème. {@code monthly} = classement du mois courant, sinon all-time.
-     * {@code memberIds} et {@code country} filtrent la portée (amis / pays) —
-     * {@code null} = pas de filtre (monde).
+     * Une page du classement d'un sujet ({@code SearchResponse<LeaderboardEntry>}), la meilleure XP d'abord, ex aequo
+     * départagés par id de joueur.
      */
-    record TopByTopicQuery(
-            String topicId,
-            boolean monthly,
-            String month,
+    record GetTopicLeaderboardQuery(
+            TopicIdentifier topicId,
+            LeaderboardPeriod period,
+            LeaderboardScope scope,
             int page,
-            int size,
-            List<String> memberIds,
-            String country
+            int size
     ) implements LeaderboardQuery {
     }
 
-    /**
-     * Rang d'un joueur dans un thème (all-time ou mois courant), dans une portée donnée.
-     */
+    /** Le rang d'un joueur ({@code Optional<LeaderboardRank>}, vide hors de la portée ou sans XP sur la période). */
     record GetTopicRankQuery(
-            String topicId,
-            String userId,
-            boolean monthly,
-            String month,
-            List<String> memberIds,
-            String country
+            TopicIdentifier topicId,
+            PlayerIdentifier playerId,
+            LeaderboardPeriod period,
+            LeaderboardScope scope
     ) implements LeaderboardQuery {
     }
 }

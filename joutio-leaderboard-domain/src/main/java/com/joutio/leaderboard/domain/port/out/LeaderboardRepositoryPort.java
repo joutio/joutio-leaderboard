@@ -1,55 +1,42 @@
 package com.joutio.leaderboard.domain.port.out;
 
-import com.joutio.leaderboard.domain.model.LeaderboardPage;
-import com.joutio.leaderboard.domain.model.LeaderboardRank;
-import com.joutio.leaderboard.domain.model.TopicLeaderboardEntry;
+import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
+import com.joutio.leaderboard.domain.identifier.TopicIdentifier;
+import com.joutio.leaderboard.domain.model.CountryCode;
+import com.joutio.leaderboard.domain.model.LeaderboardPeriod;
+import com.joutio.leaderboard.domain.model.LeaderboardScope;
+import com.joutio.leaderboard.domain.query.LeaderboardEntry;
+import com.joutio.leaderboard.domain.query.LeaderboardRank;
+import com.joutio.microservice.core.infrastructure.in.api.response.SearchResponse;
+import org.jmolecules.architecture.hexagonal.SecondaryPort;
+import org.jspecify.annotations.Nullable;
 
-import java.util.List;
+import java.time.Instant;
 import java.util.Optional;
 
-/**
- * Port sortant — lecture/écriture des projections de classement par thème
- * (entrée all-time et entrées mensuelles).
- */
+/** Les classements par sujet, depuis toujours et par mois. */
+@SecondaryPort
 public interface LeaderboardRepositoryPort {
 
-    /** Enregistre l'entrée all-time (XP cumulée + identité/niveau). */
-    void saveAllTime(TopicLeaderboardEntry entry);
+    Optional<LeaderboardEntry> find(TopicIdentifier topicId, PlayerIdentifier playerId, LeaderboardPeriod period);
 
-    /** Enregistre l'entrée mensuelle ({@code month} renseigné) d'un joueur. */
-    void saveMonthly(TopicLeaderboardEntry entry);
+    void save(LeaderboardEntry entry, LeaderboardPeriod period, Instant updatedAt);
 
-    Optional<TopicLeaderboardEntry> findByTopicAndUser(String topicId, String userId);
+    SearchResponse<LeaderboardEntry> page(TopicIdentifier topicId,
+                                          LeaderboardPeriod period,
+                                          LeaderboardScope scope,
+                                          int page,
+                                          int size);
 
-    Optional<TopicLeaderboardEntry> findMonthlyByTopicAndUser(String topicId, String userId, String month);
+    Optional<LeaderboardRank> rank(TopicIdentifier topicId,
+                                   PlayerIdentifier playerId,
+                                   LeaderboardPeriod period,
+                                   LeaderboardScope scope);
 
-    /** Rafraîchit le pays d'un joueur sur toutes ses entrées (all-time et mensuelles). */
-    void refreshCountry(String userId, String country);
+    /** Le pays du joueur sur toutes ses entrées, toutes périodes. */
+    void updateCountry(PlayerIdentifier playerId, @Nullable CountryCode country);
 
-    /**
-     * Page du classement d'un thème, filtrée par portée : {@code memberIds} (amis) et/ou
-     * {@code country} (pays). {@code null} = pas de filtre (monde).
-     */
-    LeaderboardPage findPage(
-            String topicId,
-            boolean monthly,
-            String month,
-            List<String> memberIds,
-            String country,
-            int page,
-            int size
-    );
+    void deleteByPlayer(PlayerIdentifier playerId);
 
-    /**
-     * Rang (1-based) d'un joueur dans la portée demandée. Vide si le joueur n'a pas d'entrée
-     * ou n'appartient pas à la portée (mois sans XP, hors abonnements, hors pays).
-     */
-    Optional<LeaderboardRank> findRank(
-            String topicId,
-            String userId,
-            boolean monthly,
-            String month,
-            List<String> memberIds,
-            String country
-    );
+    void deleteAll();
 }

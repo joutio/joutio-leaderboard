@@ -1,3 +1,9 @@
+## [0.1.1](https://github.com/joutio/joutio-leaderboard/compare/v0.1.0...v0.1.1) (2026-12-10)
+
+### Bug Fixes
+
+* **leaderboard:** keep the all-time period of the queries on the bus ([af10570](https://github.com/joutio/joutio-leaderboard/commit/af10570f5b7e6c841e3aa58457998aeefed84466))
+
 ## [0.1.0](https://github.com/joutio/joutio-leaderboard/compare/v0.0.5...v0.1.0) (2026-12-09)
 
 ### ⚠ BREAKING CHANGES

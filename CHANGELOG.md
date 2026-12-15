@@ -1,3 +1,9 @@
+## [0.1.5](https://github.com/joutio/joutio-leaderboard/compare/v0.1.4...v0.1.5) (2026-12-15)
+
+### Bug Fixes
+
+* **deps:** bump joutio-parent to 0.8.1 ([7933cb3](https://github.com/joutio/joutio-leaderboard/commit/7933cb32b46c3cd4135ecaa23722cfae742bd352))
+
 ## [0.1.4](https://github.com/joutio/joutio-leaderboard/compare/v0.1.3...v0.1.4) (2026-12-15)
 
 ### Bug Fixes

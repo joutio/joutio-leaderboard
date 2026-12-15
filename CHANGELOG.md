@@ -1,3 +1,9 @@
+## [0.1.4](https://github.com/joutio/joutio-leaderboard/compare/v0.1.3...v0.1.4) (2026-12-15)
+
+### Bug Fixes
+
+* **deps:** pin the published domain contracts ([651eab1](https://github.com/joutio/joutio-leaderboard/commit/651eab1a330d326813c45a5d170b3fa75e504bfe))
+
 ## [0.1.3](https://github.com/joutio/joutio-leaderboard/compare/v0.1.2...v0.1.3) (2026-12-15)
 
 ### Bug Fixes

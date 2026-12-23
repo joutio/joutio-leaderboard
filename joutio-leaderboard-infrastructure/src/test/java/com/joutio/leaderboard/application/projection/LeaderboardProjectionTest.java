@@ -1,12 +1,12 @@
 package com.joutio.leaderboard.application.projection;
 
+import com.joutio.leaderboard.application.port.out.LeaderboardRepositoryPort;
+import com.joutio.leaderboard.application.port.out.PlayerCountryRepositoryPort;
 import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
 import com.joutio.leaderboard.domain.identifier.TopicIdentifier;
 import com.joutio.leaderboard.domain.model.CountryCode;
 import com.joutio.leaderboard.domain.model.LeaderboardPeriod;
 import com.joutio.leaderboard.domain.model.Xp;
-import com.joutio.leaderboard.domain.port.out.LeaderboardRepositoryPort;
-import com.joutio.leaderboard.domain.port.out.PlayerCountryRepositoryPort;
 import com.joutio.leaderboard.domain.query.LeaderboardEntry;
 import com.joutio.player.domain.event.PlayerProfileEvent;
 import com.joutio.progression.domain.event.TopicProgressEvent;
@@ -17,7 +17,6 @@ import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

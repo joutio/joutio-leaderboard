@@ -3,9 +3,10 @@ package com.joutio.leaderboard.application.handler.event;
 import com.joutio.identity.domain.event.UserEvent;
 import com.joutio.identity.domain.identifier.AccountDeletionIdentifier;
 import com.joutio.identity.domain.identifier.UserIdentifier;
+import com.joutio.leaderboard.application.port.out.LeaderboardRepositoryPort;
+import com.joutio.leaderboard.application.port.out.PlayerCountryRepositoryPort;
+import com.joutio.leaderboard.application.port.out.PlayerFollowRepositoryPort;
 import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
-import com.joutio.leaderboard.domain.port.out.LeaderboardRepositoryPort;
-import com.joutio.leaderboard.domain.port.out.PlayerCountryRepositoryPort;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -17,7 +18,8 @@ class AccountDeletionHandlerTest {
 
     private final LeaderboardRepositoryPort leaderboards = mock(LeaderboardRepositoryPort.class);
     private final PlayerCountryRepositoryPort countries = mock(PlayerCountryRepositoryPort.class);
-    private final AccountDeletionHandler handler = new AccountDeletionHandler(leaderboards, countries);
+    private final PlayerFollowRepositoryPort follows = mock(PlayerFollowRepositoryPort.class);
+    private final AccountDeletionHandler handler = new AccountDeletionHandler(leaderboards, countries, follows);
 
     @Test
     void removesThePlayerFromEveryLeaderboard() {
@@ -28,5 +30,6 @@ class AccountDeletionHandlerTest {
 
         verify(leaderboards).deleteByPlayer(new PlayerIdentifier("alice"));
         verify(countries).delete(new PlayerIdentifier("alice"));
+        verify(follows).deleteByPlayer(new PlayerIdentifier("alice"));
     }
 }

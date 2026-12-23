@@ -3,13 +3,14 @@ package com.joutio.leaderboard.infrastructure.out.persistence;
 import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
 import com.joutio.leaderboard.domain.identifier.TopicIdentifier;
 import com.joutio.leaderboard.domain.model.CountryCode;
+import com.joutio.leaderboard.domain.model.LeaderboardAudience;
 import com.joutio.leaderboard.domain.model.LeaderboardPeriod;
-import com.joutio.leaderboard.domain.model.LeaderboardScope;
 import com.joutio.leaderboard.domain.model.Xp;
 import com.joutio.leaderboard.domain.query.LeaderboardEntry;
 import com.joutio.leaderboard.domain.query.LeaderboardRank;
 import com.joutio.leaderboard.infrastructure.out.persistence.adapter.LeaderboardRepositoryAdapter;
 import com.joutio.leaderboard.infrastructure.out.persistence.adapter.PlayerCountryRepositoryAdapter;
+import com.joutio.leaderboard.infrastructure.out.persistence.adapter.PlayerFollowRepositoryAdapter;
 import com.joutio.leaderboard.infrastructure.out.persistence.entity.PlayerCountryJpaEntity;
 import com.joutio.leaderboard.infrastructure.out.persistence.repository.PlayerCountryJpaRepository;
 import org.junit.jupiter.api.Test;
@@ -26,14 +27,12 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
-import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.time.YearMonth;
 import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /** Les adaptateurs sur le vrai schéma : mapping validé par Hibernate, page, rang et portées. */
 @Testcontainers
@@ -48,7 +47,8 @@ class LeaderboardPersistenceTest {
     @Configuration
     @EntityScan(basePackageClasses = PlayerCountryJpaEntity.class)
     @EnableJpaRepositories(basePackageClasses = PlayerCountryJpaRepository.class)
-    @Import({LeaderboardRepositoryAdapter.class, PlayerCountryRepositoryAdapter.class})
+    @Import({LeaderboardRepositoryAdapter.class, PlayerCountryRepositoryAdapter.class,
+            PlayerFollowRepositoryAdapter.class})
     static class Persistence {
     }
 
@@ -71,6 +71,8 @@ class LeaderboardPersistenceTest {
     private static final LeaderboardPeriod DECEMBER = LeaderboardPeriod.of(YearMonth.of(2026, 12));
 
     @Autowired
+    private PlayerFollowRepositoryAdapter follows;
+    @Autowired
     private LeaderboardRepositoryAdapter leaderboards;
     @Autowired
     private PlayerCountryRepositoryAdapter countries;
@@ -87,14 +89,14 @@ class LeaderboardPersistenceTest {
         save(ALICE, 40, FR, DECEMBER);
 
         List<LeaderboardEntry> world = leaderboards
-                .page(TOPIC, LeaderboardPeriod.allTime(), LeaderboardScope.world(), 0, 10).content();
+                .page(TOPIC, LeaderboardPeriod.allTime(), LeaderboardAudience.world(), 0, 10).content();
         assertThat(world).extracting(LeaderboardEntry::playerId).containsExactly(BOB, ALICE, CAROL);
 
         List<LeaderboardEntry> france = leaderboards
-                .page(TOPIC, LeaderboardPeriod.allTime(), LeaderboardScope.countryOf(FR), 0, 10).content();
+                .page(TOPIC, LeaderboardPeriod.allTime(), LeaderboardAudience.of(FR), 0, 10).content();
         assertThat(france).extracting(LeaderboardEntry::playerId).containsExactly(ALICE, CAROL);
 
-        assertThat(leaderboards.page(TOPIC, DECEMBER, LeaderboardScope.world(), 0, 10).content())
+        assertThat(leaderboards.page(TOPIC, DECEMBER, LeaderboardAudience.world(), 0, 10).content())
                 .containsExactly(new LeaderboardEntry(TOPIC, ALICE, new Xp(40), FR));
     }
 
@@ -104,12 +106,13 @@ class LeaderboardPersistenceTest {
         save(BOB, 300, null, LeaderboardPeriod.allTime());
         save(CAROL, 100, FR, LeaderboardPeriod.allTime());
 
-        assertThat(leaderboards.rank(TOPIC, CAROL, LeaderboardPeriod.allTime(), LeaderboardScope.world()))
+        assertThat(leaderboards.rankOf(TOPIC, CAROL, LeaderboardPeriod.allTime(), LeaderboardAudience.world()))
                 .map(LeaderboardRank::rank).contains(3);
-        assertThat(leaderboards.rank(TOPIC, CAROL, LeaderboardPeriod.allTime(), LeaderboardScope.countryOf(FR)))
+        assertThat(leaderboards.rankOf(TOPIC, CAROL, LeaderboardPeriod.allTime(), LeaderboardAudience.of(FR)))
                 .map(LeaderboardRank::rank).contains(2);
-        assertThat(leaderboards.rank(TOPIC, BOB, LeaderboardPeriod.allTime(), LeaderboardScope.membersOf(List.of(ALICE))))
-                .isEmpty();
+        follows.save(ALICE, CAROL);
+        assertThat(leaderboards.page(TOPIC, LeaderboardPeriod.allTime(), LeaderboardAudience.followedBy(ALICE), 0, 10)
+                .content()).extracting(LeaderboardEntry::playerId).containsExactlyInAnyOrder(ALICE, CAROL);
     }
 
     @Test

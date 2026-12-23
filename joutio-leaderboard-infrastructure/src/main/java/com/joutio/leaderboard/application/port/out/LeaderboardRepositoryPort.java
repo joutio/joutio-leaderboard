@@ -1,10 +1,10 @@
-package com.joutio.leaderboard.domain.port.out;
+package com.joutio.leaderboard.application.port.out;
 
 import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
 import com.joutio.leaderboard.domain.identifier.TopicIdentifier;
 import com.joutio.leaderboard.domain.model.CountryCode;
 import com.joutio.leaderboard.domain.model.LeaderboardPeriod;
-import com.joutio.leaderboard.domain.model.LeaderboardScope;
+import com.joutio.leaderboard.domain.model.LeaderboardAudience;
 import com.joutio.leaderboard.domain.query.LeaderboardEntry;
 import com.joutio.leaderboard.domain.query.LeaderboardRank;
 import com.joutio.microservice.core.infrastructure.in.api.response.SearchResponse;
@@ -22,16 +22,18 @@ public interface LeaderboardRepositoryPort {
 
     void save(LeaderboardEntry entry, LeaderboardPeriod period, Instant updatedAt);
 
+    /** Une page des entrées de l'audience, la meilleure XP d'abord, ex aequo départagés par id de joueur. */
     SearchResponse<LeaderboardEntry> page(TopicIdentifier topicId,
                                           LeaderboardPeriod period,
-                                          LeaderboardScope scope,
+                                          LeaderboardAudience audience,
                                           int page,
                                           int size);
 
-    Optional<LeaderboardRank> rank(TopicIdentifier topicId,
-                                   PlayerIdentifier playerId,
-                                   LeaderboardPeriod period,
-                                   LeaderboardScope scope);
+    /** Le rang du lecteur dans son audience ; vide sans entrée sur la période. */
+    Optional<LeaderboardRank> rankOf(TopicIdentifier topicId,
+                                     PlayerIdentifier readerId,
+                                     LeaderboardPeriod period,
+                                     LeaderboardAudience audience);
 
     /** Le pays du joueur sur toutes ses entrées, toutes périodes. */
     void updateCountry(PlayerIdentifier playerId, @Nullable CountryCode country);

@@ -1,4 +1,4 @@
-package com.joutio.leaderboard.domain.port.out;
+package com.joutio.leaderboard.application.port.out;
 
 import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
 import com.joutio.leaderboard.domain.model.CountryCode;

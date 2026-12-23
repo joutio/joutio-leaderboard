@@ -1,8 +1,8 @@
 package com.joutio.leaderboard.infrastructure.out.persistence.adapter;
 
+import com.joutio.leaderboard.application.port.out.PlayerCountryRepositoryPort;
 import com.joutio.leaderboard.domain.identifier.PlayerIdentifier;
 import com.joutio.leaderboard.domain.model.CountryCode;
-import com.joutio.leaderboard.domain.port.out.PlayerCountryRepositoryPort;
 import com.joutio.leaderboard.infrastructure.out.persistence.entity.PlayerCountryJpaEntity;
 import com.joutio.leaderboard.infrastructure.out.persistence.repository.PlayerCountryJpaRepository;
 import org.jmolecules.architecture.hexagonal.SecondaryAdapter;

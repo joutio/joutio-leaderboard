@@ -27,7 +27,8 @@ class LeaderboardQueryJsonTest {
         GetTopicLeaderboardQuery query = new GetTopicLeaderboardQuery(
                 new TopicIdentifier("topic-naruto"),
                 LeaderboardPeriod.allTime(),
-                LeaderboardScope.world(),
+                LeaderboardScope.FOLLOWING,
+                new PlayerIdentifier("player-1"),
                 0,
                 20);
 
@@ -42,7 +43,7 @@ class LeaderboardQueryJsonTest {
                 new TopicIdentifier("topic-naruto"),
                 new PlayerIdentifier("player-1"),
                 LeaderboardPeriod.of(YearMonth.of(2026, 12)),
-                LeaderboardScope.world());
+                LeaderboardScope.COUNTRY);
 
         GetTopicRankQuery read = mapper.readValue(mapper.writeValueAsString(query), GetTopicRankQuery.class);
 

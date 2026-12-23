@@ -1,3 +1,15 @@
+## [0.2.0](https://github.com/joutio/joutio-leaderboard/compare/v0.1.5...v0.2.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* domain contracts reshaped; schema reset (V1 only).
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SY4koa9iWd37JKs7uutTNQ
+
+### Features
+
+* judge leaderboard audience in the service ([bacac1d](https://github.com/joutio/joutio-leaderboard/commit/bacac1d86352a6b860dff1c50d971d61f6d1ac58))
+
 ## [0.1.5](https://github.com/joutio/joutio-leaderboard/compare/v0.1.4...v0.1.5) (2026-12-15)
 
 ### Bug Fixes

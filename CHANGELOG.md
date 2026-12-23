@@ -1,3 +1,9 @@
+## [0.2.1](https://github.com/joutio/joutio-leaderboard/compare/v0.2.0...v0.2.1) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** pin the published domain releases ([b5b89b7](https://github.com/joutio/joutio-leaderboard/commit/b5b89b77695875ca82c1c0e9f2ed76489e778eb9))
+
 ## [0.2.0](https://github.com/joutio/joutio-leaderboard/compare/v0.1.5...v0.2.0) (2026-12-23)
 
 ### ⚠ BREAKING CHANGES
